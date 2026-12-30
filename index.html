@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>ASHEN — Development Ledger</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+  :root{
+    --bg:#0b0b0c;--panel:#141416;--panel2:#1b1a1b;--line:#393331;
+    --text:#e7dfd2;--muted:#93877c;--red:#a33b32;--red2:#6f2723;
+    --gold:#b69a68;--green:#81916d;--shadow:rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;color:var(--text);background:
+      radial-gradient(ellipse at 50% -20%,rgba(113,48,38,.20),transparent 55%),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px),
+      var(--bg);
+    font-family:'IBM Plex Mono',monospace;min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:auto;padding:34px 22px 70px}
+  header{border-bottom:1px solid var(--line);padding:8px 0 25px;margin-bottom:25px;position:relative}
+  header:after{content:"";position:absolute;bottom:-2px;left:0;width:125px;height:3px;background:var(--red)}
+  .eyebrow{color:var(--red);font-size:11px;letter-spacing:.24em;text-transform:uppercase}
+  h1{font-family:'Cinzel',serif;font-size:clamp(38px,7vw,68px);letter-spacing:.12em;margin:9px 0 0;font-weight:800;text-shadow:3px 3px 0 #351714}
+  .subtitle{color:var(--muted);font-size:12px;letter-spacing:.12em;margin-top:7px}
+  .topline{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+  .seal{border:1px solid var(--line);padding:9px 12px;color:var(--gold);font-size:10px;letter-spacing:.12em}
+  .overview{display:grid;grid-template-columns:1.4fr 1fr;gap:15px;margin-bottom:22px}
+  .panel{background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 60%),var(--panel);border:1px solid var(--line);box-shadow:0 12px 30px var(--shadow)}
+  .progress-panel{padding:19px 20px}
+  .panel-title{font-family:'Cinzel',serif;font-size:15px;letter-spacing:.1em;color:var(--gold);margin:0 0 14px}
+  .progress-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .percent{font-family:'Cinzel',serif;font-size:34px;color:var(--text)}
+  .small{font-size:10px;color:var(--muted);letter-spacing:.08em}
+  .bar{height:8px;background:#292526;border:1px solid #403735;margin-top:12px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--red2),var(--red),#c16a4e);transition:width .25s}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:15px}
+  .stat{border-right:1px solid var(--line);padding:4px 9px}.stat:last-child{border:0}
+  .stat strong{display:block;font-family:'Cinzel',serif;font-size:25px;color:var(--gold)}
+  .stat span{font-size:9px;color:var(--muted);letter-spacing:.08em}
+  .toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:25px 0 15px}
+  .filters{display:flex;gap:7px;flex-wrap:wrap}
+  button,select,input,textarea{font:inherit}
+  button{cursor:pointer}
+  .filter,.add-btn,.minor-btn{background:#191718;border:1px solid var(--line);color:var(--muted);padding:9px 12px;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+  .filter.active{border-color:var(--red);color:var(--text);background:#281716}
+  .add-btn{background:var(--red2);border-color:#9b4940;color:#fff1e6}
+  .add-btn:hover{background:var(--red)}
+  .sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .category{padding:0}
+  .cat-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .cat-name{font-family:'Cinzel',serif;font-size:14px;letter-spacing:.07em}
+  .cat-count{font-size:10px;color:var(--muted)}
+  .tasks{padding:7px 14px 12px}
+  .task{display:flex;gap:11px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.055)}
+  .task:last-child{border-bottom:0}
+  .task input[type=checkbox]{appearance:none;width:16px;height:16px;flex:none;border:1px solid #70645c;background:#0e0d0e;margin:1px 0 0;cursor:pointer;position:relative}
+  .task input:checked{background:var(--green);border-color:var(--green)}
+  .task input:checked:after{content:"✓";position:absolute;inset:-2px 0 0;text-align:center;color:#10120f;font-size:13px;font-weight:bold}
+  .task-copy{flex:1;min-width:0}
+  .task-name{font-size:12px;line-height:1.5;color:var(--text)}
+  .task.done .task-name{color:#817c72;text-decoration:line-through}
+  .task-note{font-size:10px;line-height:1.5;color:var(--muted);margin-top:4px}
+  .task-actions{display:flex;gap:5px}
+  .icon-btn{border:0;background:transparent;color:#756b63;padding:2px 4px;font-size:13px}
+  .icon-btn:hover{color:#e8c7a5}
+  .empty{padding:18px;color:var(--muted);font-size:11px}
+  .footer{border-top:1px solid var(--line);margin-top:24px;padding-top:15px;color:#716960;font-size:10px;line-height:1.7}
+  .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+  .modal-back.open{display:flex}
+  .modal{width:min(480px,100%);background:#151314;border:1px solid #654039;box-shadow:0 20px 70px #000;padding:22px}
+  .modal h2{font-family:'Cinzel',serif;font-size:19px;margin:0 0 18px;color:var(--gold)}
+  label{display:block;font-size:10px;color:var(--muted);letter-spacing:.08em;margin:13px 0 6px;text-transform:uppercase}
+  input[type=text],textarea,select{width:100%;background:#0c0b0c;border:1px solid var(--line);color:var(--text);padding:11px;outline:none}
+  textarea{min-height:75px;resize:vertical}
+  input:focus,textarea:focus,select:focus{border-color:var(--red)}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+  @media(max-width:760px){.overview{grid-template-columns:1fr}.sections{grid-template-columns:1fr}.wrap{padding:22px 13px 50px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="topline">
+      <div>
+        <div class="eyebrow">A record of the work yet to be done</div>
+        <h1>ASHEN</h1>
+        <div class="subtitle">DEVELOPMENT LEDGER // BUILD 001</div>
+      </div>
+      <div class="seal">DARK FANTASY · 2D ACTION PLATFORMER</div>
+    </div>
+  </header>
+
+  <section class="overview">
+    <div class="panel progress-panel">
+      <h2 class="panel-title">The road ahead</h2>
+      <div class="progress-row"><div class="percent" id="percent">0%</div><div class="small" id="progressText">0 OF 0 OBJECTIVES COMPLETE</div></div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="small" style="margin-top:12px">Progress is saved automatically in this browser.</div>
+    </div>
+    <div class="panel stats">
+      <div class="stat"><strong id="total">0</strong><span>OBJECTIVES</span></div>
+      <div class="stat"><strong id="complete">0</strong><span>COMPLETE</span></div>
+      <div class="stat"><strong id="remaining">0</strong><span>REMAINING</span></div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="filters">
+      <button class="filter active" data-filter="all">All</button>
+      <button class="filter" data-filter="open">Remaining</button>
+      <button class="filter" data-filter="done">Complete</button>
+    </div>
+    <button class="add-btn" id="openAdd">＋ Add objective</button>
+  </div>
+
+  <main class="sections" id="sections"></main>
+  <div class="footer">
+    ASHEN // DEVELOPMENT LEDGER<br>
+    A living checklist, not a deadline. Add ideas as they come. Current sprites and prototype systems are temporary until approved for the final game.
+  </div>
+</div>
+
+<div class="modal-back" id="modalBack">
+  <form class="modal" id="taskForm">
+    <h2>Record a new objective</h2>
+    <label for="taskTitle">Objective</label>
+    <input id="taskTitle" type="text" maxlength="100" placeholder="What needs to be done?" required>
+    <label for="taskNote">Notes (optional)</label>
+    <textarea id="taskNote" maxlength="350" placeholder="Details, ideas, or how you want it to feel..."></textarea>
+    <label for="taskCategory">Chapter</label>
+    <select id="taskCategory"></select>
+    <div class="modal-actions">
+      <button type="button" class="minor-btn" id="cancelAdd">Cancel</button>
+      <button type="submit" class="add-btn">Add to ledger</button>
+    </div>
+  </form>
+</div>
+
+<script>
+const STORAGE_KEY = "ashen-development-ledger-v1";
+const starter = [
+ {id:"combat",name:"Combat & impact",tasks:[
+  ["Add and tune hit-stop on confirmed hits","The first version is in. Tune the duration and strength until every clean hit has a readable punch."],
+  ["Add enemy knockback","Enemies should recoil from sword strikes with controlled pushback, not slide endlessly."],
+  ["Improve attack timing and transitions","Make the sword swing feel deliberate, readable, and responsive. Avoid animation restarts and awkward locks."],
+  ["Add enemy stagger and recovery","Allow attacks to interrupt enemies where appropriate; give them time to recover and re-engage."],
+  ["Add player damage and health","Give enemy attacks clear wind-up, impact, cooldown, and readable player damage feedback."],
+  ["Add combat sound effects","Sword whooshes, solid impacts, armor, goblin reactions, and distinct hit sounds."],
+  ["Add satisfying enemy death sequences","Use a death animation and disable collision/AI at the right moment before cleanup."]
+ ]},
+ {id:"animation",name:"Animation & character feel",tasks:[
+  ["Create longer, more detailed player animations","Replace placeholder strips with expressive, hand-crafted animations: anticipation, action, follow-through, and recovery."],
+  ["Add animation transitions and blending","Prevent abrupt snapping between idle, run, jump, roll, attack, hurt, and death."],
+  ["Add attack animation variations","Build a small combo or alternate strikes only when the core attack feels good."],
+  ["Improve goblin animation set","Add clear anticipation, attack follow-through, hurt reactions, stagger, and death."],
+  ["Check sprite pivots and foot alignment","Keep feet grounded and character scale consistent across every frame."],
+  ["Review animation timing in-game","Tune frame rates and hit frames based on actual gameplay, not just the sprite sheet."]
+ ]},
+ {id:"movement",name:"Movement & controls",tasks:[
+  ["Tune acceleration and deceleration","Movement should feel responsive without stopping or starting unnaturally."],
+  ["Polish jump arc and air control","Tune takeoff, apex, fall speed, and landing."],
+  ["Polish roll behavior","Check distance, duration, recovery, and whether the roll grants temporary invulnerability."],
+  ["Add landing feedback","Small animation, sound, or dust response for grounded impact."],
+  ["Test controller support","Make movement and combat comfortable on a gamepad as well as keyboard."]
+ ]},
+ {id:"enemies",name:"Enemies & bosses",tasks:[
+  ["Finish the first goblin combat loop","Chase, spacing, attack wind-up, hit reaction, cooldown, and death should work reliably."],
+  ["Add enemy attack damage and player defeat behavior","Build a clear first version before adding more enemy types."],
+  ["Create distinct enemy behaviors","Different enemies should have recognizable ranges, rhythms, and weaknesses."],
+  ["Build the ogre boss encounter","Large readable attacks, telegraphs, phases, stagger windows, and a proper defeat."],
+  ["Add enemy encounter testing","Check groups, ledges, room boundaries, and cases where enemies lose sight of the player."]
+ ]},
+ {id:"levels",name:"World & level design",tasks:[
+  ["Build the forest opening","Player walks, jumps, and rolls through the opening to a bloodied camp."],
+  ["Build the blood-trail forest section","Lead the player toward the cave with environmental storytelling."],
+  ["Build the descending cave tunnel","Create a clear transition into the goblin encounter."],
+  ["Build the first goblin room","Two goblins wait for the player in the first combat space."],
+  ["Build the four-way junction","Connect the optional chest, sacrifice room, platforming chest, and boss route."],
+  ["Build the chest ambush room","Opening the chest triggers goblins hiding on the ledge."],
+  ["Build the sacrifice room","An altar and bones establish a dark, unsettling optional space."],
+  ["Build the platforming chest room","A small traversal challenge leading to a chest."],
+  ["Build the ogre boss arena","Goblins cheer in the background as the player faces the ogre."],
+  ["Add doors, room transitions, and checkpoints","Make handcrafted room-to-room progression reliable and readable."]
+ ]},
+ {id:"art",name:"Art & atmosphere",tasks:[
+  ["Approve the final player design","Replace the current knight placeholder only after reviewing and approving the final art."],
+  ["Approve final enemy designs","Current goblin and ogre sprites are placeholders until approved."],
+  ["Create a consistent environment tileset","Handcrafted gothic pixel art, crisp clusters, side-on perspective, and seamless tile edges."],
+  ["Create monumental background and architecture assets","Make the world feel ancient and enormous without relying on blurry filters or 3D perspective."],
+  ["Add lighting, particles, and environmental effects","Use restraint: fog, embers, dust, blood, and atmospheric light where they support the scene."],
+  ["Review every asset before adding it to the game","No unapproved final art goes into the project."]
+ ]},
+ {id:"audio",name:"Sound & presentation",tasks:[
+  ["Choose the game's sound direction","Bleak, oppressive medieval atmosphere with strong contrast between quiet exploration and combat."],
+  ["Add environment ambience and music","Forest, cave, room tension, boss encounter, and transitions."],
+  ["Add UI and interaction sounds","Menus, chests, doors, checkpoints, and feedback."],
+  ["Add screen feedback for major events","Subtle camera shake, flashes, and effects used only when they improve readability."]
+ ]},
+ {id:"systems",name:"Game systems & interface",tasks:[
+  ["Create player health display","Readable health feedback that fits the world and doesn't clutter the screen."],
+  ["Add healing and checkpoint rules","Decide how recovery works in this linear, handcrafted game."],
+  ["Add chests and item interactions","Give the chest rooms meaningful rewards and clear interaction feedback."],
+  ["Build pause and settings menus","Controls, audio, display, and accessibility basics."],
+  ["Add save and progression support","Persist progress between sessions and handle room transitions safely."]
+ ]},
+ {id:"multiplayer",name:"Multiplayer & release",tasks:[
+  ["Define the multiplayer experience","Decide how players join, cooperate, and progress together before implementation."],
+  ["Prototype multiplayer movement and combat","Test synchronization early so it doesn't become a late-stage surprise."],
+  ["Build a complete playable demo","A polished beginning-to-boss slice with reliable progression."],
+  ["Test performance and bug fixes","Check different resolutions, frame rates, collisions, and edge cases."],
+  ["Prepare the PC release build","Package, configure, and test a clean downloadable build."]
+ ]}
+];
+let data;
+try { data = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch(e) {}
+if (!data || !Array.isArray(data.categories)) data = {categories:starter.map(c=>({...c,tasks:c.tasks.map((t,i)=>({id:c.id+"-"+i,title:t[0],note:t[1],done:false}))}))};
+let currentFilter="all";
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+function counts(){
+ let all=data.categories.flatMap(c=>c.tasks),done=all.filter(t=>t.done).length;
+ $("total").textContent=all.length;$("complete").textContent=done;$("remaining").textContent=all.length-done;
+ const pct=all.length?Math.round(done/all.length*100):0;
+ $("percent").textContent=pct+"%";$("progressText").textContent=`${done} OF ${all.length} OBJECTIVES COMPLETE`;$("fill").style.width=pct+"%";
+}
+function render(){
+ counts();const host=$("sections");host.innerHTML="";
+ data.categories.forEach(cat=>{
+  let visible=cat.tasks.filter(t=>currentFilter==="all"||(currentFilter==="done"?t.done:!t.done));
+  if(!visible.length && currentFilter!=="all")return;
+  const section=document.createElement("section");section.className="panel category";
+  const head=document.createElement("div");head.className="cat-head";
+  const name=document.createElement("div");name.className="cat-name";name.textContent=cat.name;
+  const count=document.createElement("div");count.className="cat-count";count.textContent=`${cat.tasks.filter(t=>t.done).length}/${cat.tasks.length}`;
+  head.append(name,count);section.append(head);
+  const list=document.createElement("div");list.className="tasks";
+  visible.forEach(task=>{
+   const row=document.createElement("div");row.className="task"+(task.done?" done":"");
+   const check=document.createElement("input");check.type="checkbox";check.checked=task.done;check.setAttribute("aria-label","Mark "+task.title+" complete");
+   check.addEventListener("change",()=>{task.done=check.checked;save();render()});
+   const copy=document.createElement("div");copy.className="task-copy";
+   const title=document.createElement("div");title.className="task-name";title.textContent=task.title;copy.append(title);
+   if(task.note){const note=document.createElement("div");note.className="task-note";note.textContent=task.note;copy.append(note)}
+   const actions=document.createElement("div");actions.className="task-actions";
+   const edit=document.createElement("button");edit.className="icon-btn";edit.title="Edit objective";edit.textContent="✎";edit.addEventListener("click",()=>editTask(cat.id,task.id));
+   const del=document.createElement("button");del.className="icon-btn";del.title="Delete objective";del.textContent="×";del.addEventListener("click",()=>{if(confirm("Remove this objective from the ledger?")){cat.tasks=cat.tasks.filter(t=>t.id!==task.id);save();render()}});
+   actions.append(edit,del);row.append(check,copy,actions);list.append(row);
+  });
+  if(!visible.length){const e=document.createElement("div");e.className="empty";e.textContent="No objectives in this view.";list.append(e)}
+  section.append(list);host.append(section);
+ });
+}
+function openModal(task=null,catId=null){
+ $("taskForm").dataset.editId=task?task.id:"";$("taskForm").dataset.catId=catId||"";
+ $("taskTitle").value=task?task.title:"";$("taskNote").value=task?task.note:"";
+ $("modalBack").classList.add("open");$("taskTitle").focus();
+}
+function editTask(catId,taskId){const cat=data.categories.find(c=>c.id===catId),task=cat.tasks.find(t=>t.id===taskId);openModal(task,catId)}
+function closeModal(){$("modalBack").classList.remove("open")}
+function refreshCategories(){
+ const select=$("taskCategory");select.innerHTML="";
+ data.categories.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name;select.append(o)});
+ const custom=document.createElement("option");custom.value="new";custom.textContent="+ Create new chapter";select.append(custom);
+}
+$("openAdd").addEventListener("click",()=>{refreshCategories();openModal()});
+$("cancelAdd").addEventListener("click",closeModal);
+$("modalBack").addEventListener("click",e=>{if(e.target===$("modalBack"))closeModal()});
+$("taskCategory").addEventListener("change",e=>{if(e.target.value==="new"){const name=prompt("Name this new chapter:");if(name&&name.trim()){const id="custom-"+Date.now();data.categories.push({id,name:name.trim(),tasks:[]});refreshCategories();e.target.value=id}else e.target.value=data.categories[0]?.id||""}});
+$("taskForm").addEventListener("submit",e=>{
+ e.preventDefault();const title=$("taskTitle").value.trim();if(!title)return;
+ const note=$("taskNote").value.trim();const editId=e.target.dataset.editId;const editCat=e.target.dataset.catId;
+ if(editId){const oldCat=data.categories.find(c=>c.id===editCat);const task=oldCat.tasks.find(t=>t.id===editId);task.title=title;task.note=note}
+ else {let cat=data.categories.find(c=>c.id===$("taskCategory").value);if(!cat){cat=data.categories[0]}cat.tasks.push({id:"task-"+Date.now(),title,note,done:false})}
+ save();closeModal();render();
+});
+document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{currentFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()}));
+render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.log("Offline setup unavailable:", err));
+  });
+}
+</script>
+</body>
+</html>
